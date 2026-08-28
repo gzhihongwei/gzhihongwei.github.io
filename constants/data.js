@@ -2,7 +2,24 @@ import userData from "./data.json"
 
 userData["description"] = [
   <>
-    I'm a 2nd year{" "}
+    I'm a Research Assistant at Carnegie Mellon University under Prof.{" "}
+    <a
+      href="https://shubhtuls.github.io/"
+      target="_blank"
+      className="text-gray-800 border-gray-800 dark:border-gray-300 font-bold dark:text-gray-300"
+    >
+      Shubham Tulsiani
+    </a>
+    , where I work on sparse view 3D reconstruction and camera pose estimation,
+    and a Research Scientist/Engineer Intern under{" "}
+    <a
+      href="https://gorokee.github.io/jsyoon/"
+      target="_blank"
+      className="text-gray-800 border-gray-800 dark:border-gray-300 font-bold dark:text-gray-300"
+    >
+      Jae Shin Yoon
+    </a>{" "}
+    working on RGB guided intrinsic super-resolution. Also, I'm a 3rd year{" "}
     <a
       href="https://www.ri.cmu.edu/education/academic-programs/master-of-science-robotics/"
       target="_blank"

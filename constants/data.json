@@ -21,6 +21,18 @@
   },
   "news": [
     [
+      "Aug 2026",
+      "I started working with Prof. Shubham Tulsiani as a Research Assistant."
+    ],
+    [
+      "May 2026",
+      "I started my internship at Adobe Research in San Francisco."
+    ],
+    [
+      "Nov 2025",
+      "MAVERIX paper accepted to AAAI 2026! See you in Singapore!"
+    ],
+    [
       "Aug 2025",
       "Wrapped up my internship at Adobe Research! Learned a lot about 3D graphics and research engineering."
     ],
@@ -63,6 +75,18 @@
   ],
   "experience" : [
     {
+      "image": "/images/cmu.png",
+      "title": "Research Assistant",
+      "institution": "Carnegie Mellon University",
+      "date": "May 2026 - Present"
+    },
+    {
+      "image": "/images/adobe.png",
+      "title": "Research Scientist/Engineer Intern",
+      "institution": "Adobe Research",
+      "date": "May 2026 - Present"
+    },
+    {
       "image": "/images/adobe.png",
       "title": "Research Scientist/Engineer Intern",
       "institution": "Adobe Research",
@@ -74,6 +98,8 @@
       "institution": "Fundamental AI Research (FAIR), Meta",
       "date": "Jul 2022 - Jul 2024"
     }
+  ],
+  "service": [
   ],
   "selectedPubs": [
       "xie2025maverix",
