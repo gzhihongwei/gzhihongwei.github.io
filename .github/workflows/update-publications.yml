@@ -1,44 +1,121 @@
-name: Update Publications from Semantic Scholar every 8 months
+name: Update Publications from Semantic Scholar
 
 on:
   schedule:
-    - cron: "0 0 1 */8 *" # Runs at 00:00 on the first of every 8th month
+    - cron: "23 14 * * *"
+  workflow_dispatch:
+    inputs:
+      skip_scholar:
+        description: "Sync the CV using the current bibliography without querying Semantic Scholar"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-publications
+  cancel-in-progress: false
 
 jobs:
   update-publications:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          persist-credentials: false
-          fetch-depth: 0
-            
-      - name: Install `jq`
-        run: sudo apt-get update && sudo apt-get install -y jq
+          ref: ${{ github.event.repository.default_branch }}
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "22"
+          cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Extract Semantic Scholar ID
-        run: |
-          SCHOLAR_URL=$(jq -r '.socialLinks.semanticScholar' constants/george_data.json)
-          echo "SEMANTIC_SCHOLAR_AUTHOR_ID=$(echo $SCHOLAR_URL | awk -F '/' '{print $NF}')" >> $GITHUB_ENV
-
-      - name: Run `update_publications.js`
-        run: node scripts/scrape_pubs.js
-
-      - name: Commit and push changes
-        run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email 'github-actions[bot]@users.noreply.github.com'
-          git add public/publications.bib
-          git commit -m 'chore: update publications [auto]' || echo "No changes to commit"
-          git push origin main
+      - name: Sync publication metadata
+        if: inputs.skip_scholar != true
+        run: node scripts/update_publications.mjs
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+
+      - name: Pull Overleaf source and prepare CV bibliography
+        id: overleaf
+        env:
+          OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
+          OVERLEAF_GIT_URL: ${{ vars.OVERLEAF_GIT_URL }}
+        run: |
+          if [[ -z "$OVERLEAF_GIT_TOKEN" && -z "$OVERLEAF_GIT_URL" ]]; then
+            echo 'Overleaf sync is not configured. Continuing with the website bibliography.'
+            exit 0
+          fi
+          cv_dir="$RUNNER_TEMP/overleaf-cv"
+          bash scripts/overleaf_git.sh clone "$cv_dir"
+          if [[ ! -f "$cv_dir/cv.dbx" ]]; then
+            echo 'The Overleaf project needs the Biber CV template before automatic sync.' >&2
+            exit 1
+          fi
+          node scripts/update_publications.mjs --cv > "$cv_dir/cv/publications.bib"
+          git -C "$cv_dir" add cv/publications.bib
+          cv_tree=$(git -C "$cv_dir" write-tree)
+          if [[ -f .github/overleaf-cv-tree && $(cat .github/overleaf-cv-tree) == "$cv_tree" ]]; then
+            exit 0
+          fi
+          echo "tree=$cv_tree" >> "$GITHUB_OUTPUT"
+
+      - name: Install CV build tools
+        if: steps.overleaf.outputs.tree != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends latexmk biber texlive-xetex texlive-latex-extra texlive-bibtex-extra texlive-fonts-extra
+
+      - name: Build website CV
+        if: steps.overleaf.outputs.tree != ''
+        working-directory: ${{ runner.temp }}/overleaf-cv
+        run: |
+          latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir="$RUNNER_TEMP/cv-build" main.tex
+          test -s "$RUNNER_TEMP/cv-build/main.pdf"
+
+      - name: Push bibliography to Overleaf
+        if: steps.overleaf.outputs.tree != ''
+        env:
+          OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
+          OVERLEAF_GIT_URL: ${{ vars.OVERLEAF_GIT_URL }}
+        run: |
+          cv_dir="$RUNNER_TEMP/overleaf-cv"
+          if git -C "$cv_dir" diff --cached --quiet; then
+            exit 0
+          fi
+          git -C "$cv_dir" -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Update CV bibliography from the academic website'
+          bash scripts/overleaf_git.sh push "$cv_dir"
+
+      - name: Commit and push website updates
+        id: publications
+        env:
+          CV_TREE: ${{ steps.overleaf.outputs.tree }}
+        run: |
+          git add public/publications.bib
+          if [[ -n "$CV_TREE" ]]; then
+            cp "$RUNNER_TEMP/cv-build/main.pdf" public/files/George_Wei.CV.pdf
+            printf '%s\n' "$CV_TREE" > .github/overleaf-cv-tree
+            git add public/files/George_Wei.CV.pdf .github/overleaf-cv-tree
+          fi
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: update publications and CV'
+          git push
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+
+      # A push made with GITHUB_TOKEN does not trigger the Pages push workflow.
+      - name: Deploy updated publications to Pages
+        if: steps.publications.outputs.changed == 'true'
+        run: gh workflow run nextjs.yml --ref "$DEFAULT_BRANCH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}

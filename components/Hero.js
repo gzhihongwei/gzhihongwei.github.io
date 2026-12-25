@@ -80,6 +80,39 @@ export default function Hero({ pubs }) {
           ))}
         </div>
       </div>
+
+      <section className="order-6 col-span-2 px-10 lg:px-20 mb-4">
+        <h2 className="text-center text-3xl xl:text-4xl font-bold text-gray-700 dark:text-gray-200 my-2">
+          Honors and Awards
+        </h2>
+        <ul className="grid gap-4 sm:grid-cols-3">
+          {userData.awards.map(({ title, detail, image }) => (
+            <li key={title} className="flex items-center gap-3 text-gray-700 dark:text-gray-300">
+              <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded bg-white p-2">
+                <img src={image} alt="" className="max-h-full max-w-full object-contain" />
+              </div>
+              <div>
+                <h3 className="font-semibold">{title}</h3>
+                <p className="text-sm">{detail}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {[
+        ["Academic Service", userData.service],
+        ["Teaching", userData.teaching],
+      ].map(([title, items]) => (
+        <section key={title} className="order-6 col-span-2 px-10 lg:px-20 mb-4">
+          <h2 className="text-center text-3xl xl:text-4xl font-bold text-gray-700 dark:text-gray-200 my-2">
+            {title}
+          </h2>
+          <ul className="list-disc pl-5 space-y-1 text-gray-700 dark:text-gray-300">
+            {items.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </section>
+      ))}
     </div>
   )
 }

@@ -7,10 +7,10 @@
     "George Wei"
   ],
   "chineseName": "魏治鸿",
-  "position": "MSR Student @ CMU",
+  "position": "RA @ CMU RI",
   "pfp": "/images/cardigan_square.jpg",
   "email": "gzw@andrew.cmu.edu",
-  "shortDescription": "MSR Student @ CMU advised by Prof. László Jeni working on 3D/4D reconstruction and multimodal benchmarking.",
+  "shortDescription": "RA @ CMU RI advised by Prof. Shubham Tulsiani working on sparse 3D reconstruction.",
   "cv": "/files/George_Wei.CV.pdf",
   "socialLinks": {
     "semanticScholar": "https://www.semanticscholar.org/author/George-Z.-Wei/2150469687",
@@ -20,6 +20,10 @@
     "github": "https://github.com/gzhihongwei"
   },
   "news": [
+    [
+      "Dec 2026",
+      "I successfully defended my MSR Thesis!"
+    ],
     [
       "Aug 2026",
       "I started working with Prof. Shubham Tulsiani as a Research Assistant."
@@ -63,7 +67,7 @@
       "degree": "Masters of Science in Robotics (MSR)",
       "institution": "Carnegie Mellon University",
       "department": "Robotics Institute",
-      "date": "2024 - present"
+      "date": "2024 - 2026"
     },
     {
       "image": "/images/umass.png",
@@ -78,13 +82,13 @@
       "image": "/images/cmu.png",
       "title": "Research Assistant",
       "institution": "Carnegie Mellon University",
-      "date": "May 2026 - Present"
+      "date": "Aug 2026 - Present"
     },
     {
       "image": "/images/adobe.png",
       "title": "Research Scientist/Engineer Intern",
       "institution": "Adobe Research",
-      "date": "May 2026 - Present"
+      "date": "May 2026 - Nov 2026"
     },
     {
       "image": "/images/adobe.png",
@@ -100,10 +104,32 @@
     }
   ],
   "service": [
+    "Reviewer for ICLR (2027), NeurIPS Datasets and Benchmarks (2022), and DSTC11 Track 1 (2022)",
+    "Volunteer at AAAI (2026)"
+  ],
+  "awards": [
+    {
+      "title": "GEM Fellowship",
+      "detail": "Sponsored by Adobe · 2026",
+      "image": "/images/gem-consortium.png"
+    },
+    {
+      "title": "Phi Kappa Phi Honor Society",
+      "detail": "2021–2022",
+      "image": "/images/phi-kappa-phi.png"
+    },
+    {
+      "title": "Outstanding Undergraduate Course Assistant Award",
+      "detail": "UMass Amherst · 2020–2021",
+      "image": "/images/umass.png"
+    }
+  ],
+  "teaching": [
+    "Carnegie Mellon University — Teaching Assistant for Learning for 3D Vision (Fall 2025)",
+    "UMass Amherst — Undergraduate Course Assistant for Computer Networking, Introduction to Computer Graphics, Introduction to Algorithms, and Introduction to Problem Solving with Computers (Fall 2019–Spring 2022)"
   ],
   "selectedPubs": [
-      "xie2025maverix",
-      "dooley2022robustness",
-      "dooley2021comparing"
+      "wei2026rgbxsr",
+      "wei2026feat4dgs"
   ]
 }

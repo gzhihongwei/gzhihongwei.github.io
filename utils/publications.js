@@ -35,7 +35,7 @@ export function _splitAndStripWhitespace(
  */
 export function parseAuthors(authors) {
   // First split on "and"
-  let splitAuthors = _splitAndStripWhitespace(authors, "and")
+  let splitAuthors = authors.trim().split(/\s+and\s+/i)
 
   return splitAuthors.map((authorString) => {
     // Three cases:
@@ -100,7 +100,7 @@ export function sortPublications(pubs) {
  * @returns {number} The comparison result: negative if a < b, positive if a > b, 0 if equal.
  */
 function _compareNames(aTags, bTags, field) {
-  if (!(field in aTags)) return 0
+  if (!(field in aTags) || !(field in bTags)) return 0
 
   let aField = parseAuthors(aTags[field])
   let bField = parseAuthors(bTags[field])

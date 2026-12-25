@@ -10,8 +10,8 @@ userData["description"] = [
     >
       Shubham Tulsiani
     </a>
-    , where I work on sparse view 3D reconstruction and camera pose estimation,
-    and a Research Scientist/Engineer Intern under{" "}
+    , where I work on sparse view 3D reconstruction and camera pose estimation. I was formerly
+    a Research Scientist/Engineer Intern under{" "}
     <a
       href="https://gorokee.github.io/jsyoon/"
       target="_blank"
@@ -19,7 +19,8 @@ userData["description"] = [
     >
       Jae Shin Yoon
     </a>{" "}
-    working on RGB guided intrinsic super-resolution. Also, I'm a 3rd year{" "}
+    working on RGB guided intrinsic super-resolution through the <a href="https://www.gemfellowship.org/gem-fellowship-program/" target="_blank"
+      className="text-gray-800 border-gray-800 dark:border-gray-300 font-bold dark:text-gray-300">GEM Fellowship</a>. Recently, I finished my{" "}
     <a
       href="https://www.ri.cmu.edu/education/academic-programs/master-of-science-robotics/"
       target="_blank"

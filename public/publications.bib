@@ -1,20 +1,70 @@
-@misc{xie2025maverix,
-    author = {Liuyue Xie and George Z. Wei and Avik Kuthiala and Ce Zheng and Ananya Bal and Mosam Dabhi and Liting Wen and Taru Rustagi and Ethan Lai and Sushil Khyalia and Rohan Choudhury and Morteza Ziyadi and Xu Zhang and Hao Yang and László A. Jeni},
-    author+an = {1=first; 2=first; 3=first;},
-    title = {MAVERIX: Multimodal Audio-Visual Evaluation Reasoning IndeX},
-    year = {2025},
-    abstract = {Frontier models have either been language-only or have primarily focused on vision and language modalities. Although recent advancements in models with vision and audio understanding capabilities have shown substantial progress, the field lacks a standardized evaluation framework for thoroughly assessing their cross-modality perception performance. We introduce MAVERIX~(Multimodal Audio-Visual Evaluation Reasoning IndeX), a novel benchmark with 700 videos and 2,556 questions explicitly designed to evaluate multimodal models through tasks that necessitate close integration of video and audio information. MAVERIX uniquely provides models with audiovisual tasks, closely mimicking the multimodal perceptual experiences available to humans during inference and decision-making processes. To our knowledge, MAVERIX is the first benchmark aimed explicitly at assessing comprehensive audiovisual integration. Experiments with state-of-the-art models, including Gemini 1.5 Pro and o1, show performance approaching human levels (around 70% accuracy), while human experts reach near-ceiling performance (95.1%). With standardized evaluation protocols, a rigorously annotated pipeline, and a public toolkit, MAVERIX establishes a challenging testbed for advancing audiovisual multimodal intelligence.},
-    url = {https://arxiv.org/abs/2503.21699},
-    month = {3},
-    eprint = {2503.21699},
-    archiveprefix = {arXiv},
-    teaser = {images/maverix.jpg}
+@misc{wei2026rgbxsr,
+      title={RGBX-SR: RGB-Guided Intrinsic Super-Resolution},
+      author={George Z. Wei and Michael Fischer and Krishna Kumar Singh and Jae Shin Yoon},
+      year={2026},
+      month={12},
+      eprint={2612.41449},
+      keywords={preprint},
+      note={Under review},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.41449},
+      abstract={Intrinsic properties such as depth, surface normals, albedo, and irradiance support a range of vision and graphics tasks, yet existing prediction models often produce low-resolution outputs. We address the problem of upsampling and restoring low-resolution intrinsic maps using high-resolution RGB images as guidance. A key challenge is that boundaries in RGB images do not necessarily correspond to those in intrinsic maps, as different intrinsic properties exhibit distinct geometric, material, and illumination discontinuities. This makes it difficult to selectively transfer high-frequency details from RGB images. To address this challenge, we propose RGBX-SR, a unified intrinsic super-resolution framework trained across multiple modalities to leverage shared scene information while accounting for their distinct relationships with RGB guidance. We further introduce multi-task boundary supervision to distinguish intrinsic-specific discontinuities and support structural reconstruction. Building on a pretrained flow-based image prior, we adopt two-stage training to first adapt the model to intrinsic reconstruction through conditional flow matching, then specialize it for deterministic, single-step refinement from low-resolution predictions, eliminating iterative sampling at inference. Experiments on high-resolution benchmarks demonstrate the effectiveness of our approach in recovering fine structures and refining intrinsic predictions. The project page is available at https://gzhihongwei.github.io/rgbx-sr/.},
+      project={https://gzhihongwei.github.io/rgbx-sr/},
+      teaser={https://gzhihongwei.github.io/rgbx-sr/assets/paper-teaser-transparent.webp},
+      teaserfull={https://gzhihongwei.github.io/rgbx-sr/assets/paper-teaser.webp},
+}
+
+@misc{wei2026feat4dgs,
+    author = {George Z. Wei and Taru Rustagi and Liuyue Xie and László A. Jeni},
+    title = {Layer-Wise Probing of Visual Foundation Models for 3D Reconstruction and Semantics},
+    year = {2026},
+    abstract = {Visual foundation models (VFMs) are routinely reused as frozen encoders, yet features are often taken from the final layer without testing whether it is appropriate for a dense downstream task. We study layer selection across 14 VFMs and five probes spanning static geometry, texture, joint Gaussian reconstruction, dynamic reconstruction, and semantic segmentation. Our evaluation uses a common Gaussian representation: static novel-view synthesis follows Feat2GS, while Feat4DGS adds a deformation readout for dynamic scenes and dedicated linear probes for semantics. Across the resulting 70 model--task comparisons, a non-final layer strictly outperforms the final layer in 64 cases. The preferred depth is nevertheless task- and model-dependent: the earliest sampled layer is best for texture in 10 of 14 models, whereas semantic and dynamic optima are distributed across the network. No pretraining objective dominates every probe; the best geometry, texture, joint reconstruction, dynamic reconstruction, and semantic scores come from five different model families. Separate deformation readouts also improve mean dynamic-scene PSNR by 4.26 dB over a shared MLP. These results show that layer choice is a first-order experimental variable and provide task-specific guidance for using frozen VFMs in dense 3D and semantic applications.},
+    month = {9},
+    url={https://publications.ri.cmu.edu/layer-wise-probing-of-visual-foundation-models-for-3d-reconstruction-and-semantics},
+    note = {Under review},
+    keywords = {preprint},
+    teaser = {/images/feat4dgs.jpg}
+}
+
+@inproceedings{julin2026anchor,
+  title={ANCHOR: Audio-Visually Grounded Chain-of-Thought Reasoning Benchmark},
+  author={Julin, Joel and Kundu, Souraja and Dahiya, Liza and Wei, George Z. and
+          Xie, Liuyue and Yi, Jingru and Zhang, Xu and Yang, Hao and Jeni, Laszlo A.},
+  booktitle={Advances in Neural Information Processing Systems},
+  venueabbr={NeurIPS, Evaluations and Datasets Track},
+  author+an={1=first; 2=first;},
+  year={2026},
+  month={10},
+  abstract={Multimodal large language models (MLLMs) perform well on audio-visual question answering, but correct answers do not necessarily imply that their stated reasoning is grounded in relevant perceptual evidence. Existing benchmarks mainly evaluate final-answer accuracy, offering limited insight into whether model-generated rationales correctly identify visual regions, temporal intervals, and audio events supporting predictions. We introduce ANCHOR, a benchmark and evaluation framework for measuring grounded-rationale alignment in multimodal reasoning, comprising 2,319 videos and 8,272 question–answer pairs with structured reasoning traces, temporal evidence, spatial bounding boxes, and salient audio cues, including a human-refined test set of 224 videos and 975 question–answer pairs. We separately measure answer correctness, hallucination, logical divergence, and conciseness, with direct spatial and temporal grounding measurements on a focused subset. Across the full benchmark, twelve contemporary MLLMs show a substantial alignment gap: models with comparable answer performance can differ markedly in whether their explanations are supported by annotated evidence. On a matched subset of 100 videos and 446 question–answer pairs, rankings remain highly stable across human-refined, Gemini-generated, and GPT-generated references (mean Pearson r=0.99), providing evidence against model-reference circularity within this subset. Grounding-cue ablations of three MLLMs on the full human-refined test set reveal a consistent modality hierarchy: removing video reduces accuracy by 38.4–41.8 points, while removing bounding boxes (3.2–7.7 points) and audio (4.2–5.6 points) causes smaller, complementary, model-dependent drops. These findings show answer-only evaluation obscures important grounding failures and position ANCHOR as a testbed for evaluating accurate and evidence-aligned audio-visual reasoning.},
+  keywords={published},
+  url={https://arxiv.org/abs/2610.22964},
+  teaser={/images/anchor.png}
+}
+
+@article{xie26maverix,
+  author = {Xie, Liuyue and Kuthiala, Avik and Wei, George Z. and Zheng, Ce and Bal, Ananya and Dabhi, Mosam and Wen, Liting and Rustagi, Taru and Lai, Ethan and Khyalia, Sushil and Choudhury, Rohan and Ziyadi, Morteza and Zhang, Xu and Yang, Hao and Jeni, Laszlo A.},
+  author+an = {1=first; 2=first; 3=first;},
+  keywords = {published},
+  title = {MAVERIX: Multimodal Audio-Visual Evaluation and Recognition IndeX},
+  journal = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  shortjournal = {AAAI},
+  number = {32},
+  url = {https://doi.org/10.1609/aaai.v40i32.39923},
+  DOI = {10.1609/aaai.v40i32.39923},
+  year = {2026},
+  month = {3},
+  abstract = {We introduce MAVERIX (Multimodal Audio-Visual Evaluation and Recognition IndeX), a unified benchmark to probe video understanding in multimodal LLMs, encompassing video, audio, and text inputs with human performance baselines. Although recent advancements in audiovisual models have shown substantial progress, the field lacks a standardized evaluation framework to thoroughly assess their cross-modality comprehension performance. MAVERIX curates 2,556 questions from 700 videos, in the form of both multiple-choice and open-ended formats, explicitly designed to evaluate multimodal models through questions that necessitate tight integration of video and audio information, spanning a broad spectrum of agentic scenarios. MAVERIX uniquely provides models with questions that closely mimic the multimodal understanding experiences available to humans during decision-making processes. To our knowledge, MAVERIX is the first benchmark aimed explicitly at assessing comprehensive audiovisual integration in such granularity. Experiments with state-of-the-art models, including Qwen 2.5 Omni and Gemini 2.5 Flash-Lite, show performance around 64\% accuracy, while human experts reach near-ceiling performance of 92.8\%, exposing a substantial gap to human-level comprehension. With standardized evaluation protocols, a rigorously annotated pipeline, and a public toolkit, MAVERIX establishes a challenging testbed for advancing audiovisual multimodal intelligence, with the website publicly available below.},
+  volume = {40},
+  pages = {27090-27098},
+  teaser = {/images/maverix.jpg}
 }
 
 @inproceedings{dooley2022robustness,
     author = {Dooley, Samuel and Wei, George Z. and Goldstein, Tom and Dickerson, John},
     booktitle = {Advances in Neural Information Processing Systems},
     title = {Robustness Disparities in Face Detection},
+    venueabbr = {NeurIPS, Datasets and Benchmarks Track},
     year = {2022},
     abstract = {Facial analysis systems have been deployed by large companies and critiqued by scholars and activists for the past decade. Many existing algorithmic audits examine the performance of these systems on later stage elements of facial analysis systems like facial recognition and age, emotion, or perceived gender prediction; however, a core component to these systems has been vastly understudied from a fairness perspective: face detection, sometimes called face localization. Since face detection is a pre-requisite step in facial analysis systems, the bias we observe in face detection will flow downstream to the other components like facial recognition and emotion prediction. Additionally, no prior work has focused on the robustness of these systems under various perturbations and corruptions, which leaves open the question of how various people are impacted by these phenomena. We present the first of its kind detailed benchmark of face detection systems, specifically examining the robustness to noise of commercial and academic models. We use both standard and recently released academic facial datasets to quantitatively analyze trends in face detection robustness. Across all the datasets and systems, we generally find that photos of individuals who are \emph{masculine presenting}, \emph{older}, of \emph{darker skin type}, or have \emph{dim lighting} are more susceptible to errors than their counterparts in other identities.},
     url = {https://proceedings.neurips.cc/paper_files/paper/2022/hash/f9faef4e1b4dbbd48ef60056ffe14c90-Abstract-Datasets_and_Benchmarks.html},
@@ -23,7 +73,7 @@
     pages = {38245--38259},
     publisher = {Curran Associates, Inc.},
     volume = {35},
-    teaser = {images/robustness.png},
+    teaser = {/images/robustness.png},
     project = {https://spamueldooley.com/robustness/},
     github = {https://github.com/dooleys/robustness}
 }
@@ -36,7 +86,7 @@
     abstract = {We present Maruna Bot, a Task-Oriented Dialogue System (TODS) that assists people in cooking or Do-It-Yourself (DIY) tasks using either a speech-only or multimodal (speech and screen) interface. Building such a system is challenging, because it touches many research areas including language understanding, text generation, task planning, dialogue state tracking, question answering, multi-modal retrieval, instruction summarization, robustness, and result presentation, among others. Our bot lets users choose their desired tasks with flexible phrases, uses multi-stage intent classification, asks clarifying questions to improve retrieval, supports in-task and open-domain Question Answering throughout the conversation, effectively maintains the task status, performs query expansion and instruction re-ranking using both textual and visual signals.},
     url = {https://www.amazon.science/alexa-prize/proceedings/maruna-bot-an-extensible-retrieval-focused-framework-for-task-oriented-dialogues},
     month = {6},
-    teaser = {images/maruna.png}
+    teaser = {/images/maruna.png}
 }
 
 @misc{dooley2022commercial,
@@ -49,7 +99,7 @@
     month = {1},
     eprint = {2201.10047},
     archiveprefix = {arXiv},
-    teaser = {images/commercial.jpg}
+    teaser = {/images/commercial.jpg}
 }
 
 @misc{wei2021analysis,
@@ -60,7 +110,7 @@
     url = {https://gzhihongwei.github.io/papers/wei2021analysis.pdf},
     month = {12},
     note = {Undergraduate Honors Thesis},
-    teaser = {images/analysis.jpg}
+    teaser = {/images/analysis.jpg}
 }
 
 @misc{dooley2021comparing,
@@ -74,6 +124,6 @@
     eprint = {2110.08396},
     archiveprefix = {arXiv},
     primaryclass = {cs.CV},
-    teaser = {images/comparing.jpg}
+    teaser = {/images/comparing.jpg}
 }
 

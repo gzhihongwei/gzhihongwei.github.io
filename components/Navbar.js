@@ -57,13 +57,13 @@ export default function Navbar() {
           <Link
             href="/research"
             className={`text-base  ${
-              router.asPath === "/research"
+              router.pathname === "/research"
                 ? "text-gray-800 font-bold dark:text-gray-400"
                 : "text-gray-600 dark:text-gray-300 font-normal "
             }`}
           >
             Research
-            {router.asPath === "/research" && (
+            {router.pathname === "/research" && (
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="16"
@@ -219,7 +219,7 @@ export default function Navbar() {
           Teaching
         </Link> */}
         <Link
-          href="/George_Wei.CV.pdf"
+          href={userData.cv}
           className="text-base font-normal text-gray-600 dark:text-gray-300"
           target="_blank"
         >

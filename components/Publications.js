@@ -49,18 +49,43 @@ function prepareAuthors(pubTags) {
   return constructNames(parsedAuthors, parsedAuthorAnns)
 }
 
-function prepareTeaser(pathToTeaser) {
-  // If relativePath is an image, use <img> element
-  // If relativePath is a video, use <video> element
-  const fileExtension = pathToTeaser.split(".").pop().toLowerCase()
-  if (["png", "jpg", "jpeg", "gif"].includes(fileExtension))
-    return <img src={pathToTeaser} />
-  else if (["mp4", "webm", "ogg"].includes(fileExtension))
-    return <video playsInline autoPlay loop muted src={pathToTeaser}></video>
+function prepareTeaser(src, fullSizeSrc) {
+  const extension = src.split(/[?#]/)[0].split(".").pop().toLowerCase()
+  if (["png", "jpg", "jpeg", "gif", "webp"].includes(extension)) {
+    if (fullSizeSrc) {
+      // These three regions contain the headings and inset captions on transparent pixels.
+      const textRegions = [
+        "inset(0 0 97.05% 0)",
+        "inset(39.67% 85% 56.88% 4.75%)",
+        "inset(88.22% 85% 8.33% 4.75%)",
+      ]
+      const mask = `url("${src}") center / 100% 100% no-repeat`
+      return (
+        <a href={fullSizeSrc} className="relative block">
+          <img src={src} alt="RGBX-SR comparison of surface normals, depth, albedo, and irradiance" />
+          {textRegions.map((clipPath) => (
+            <span
+              key={clipPath}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 hidden bg-white dark:block"
+              style={{ clipPath, mask, WebkitMask: mask }}
+            />
+          ))}
+        </a>
+      )
+    }
+    return <img src={src} alt="" />
+  }
+  if (["mp4", "webm", "ogg"].includes(extension)) {
+    return <video playsInline autoPlay loop muted src={src} />
+  }
 }
 
 function prepareAbstract(abstract) {
   let processedAbstract = abstract
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
     .replace(/\\emph\{(.*?)\}/g, "<em>$1</em>")
     .replace(/\\textbf\{(.*?)\}/g, "<strong>$1</strong>")
     .replace(/\\textit\{(.*?)\}/g, "<em>$1</em>")
@@ -68,7 +93,7 @@ function prepareAbstract(abstract) {
     .replace(/\$(.*?)\$/g, "\\($1\\)") // Inline math
     .replace(/\\\[(.*?)\\\]/gs, "\\[$1\\]") // Display math
     .replace(/\\\\/g, "<br />") // New line in LaTeX
-    .replace(/\\&/g, "&") // Literal &
+    .replace(/\\&amp;/g, "&amp;") // Literal &
     .replace(/\\%/g, "%") // Literal %
     .replace(/\\_/g, "_") // Literal _
     .replace(/\\#/g, "#") // Literal #
@@ -76,21 +101,24 @@ function prepareAbstract(abstract) {
     .replace(/\\\}/g, "}") // Literal }
     .replace(/\\texttt\{(.*?)\}/g, "<code>$1</code>") // Inline code
 
-  console.log(processedAbstract)
-
   return (
     processedAbstract
   )
 }
 
 function constructBibtex(pub) {
-  const deleteKeys = ["author+an", "teaser", "project", "github", "abstract"]
+  const displayFields = new Set([
+    "abstract", "author+an", "github", "keywords", "project", "shortjournal",
+    "teaser", "teaserfull", "usera", "userb", "venueabbr",
+  ])
+  const entryTags = Object.fromEntries(
+    Object.entries(pub.entryTags).filter(([key, value]) => {
+      const field = key.toLowerCase()
+      return !displayFields.has(field) && !(field === "note" && value === "Under review")
+    })
+  )
 
-  let pubCopy = JSON.parse(JSON.stringify(pub))
-
-  for (let key of deleteKeys) delete pubCopy.entryTags[key]
-
-  return bibtexParse.toBibtex([pubCopy], false).trimEnd()
+  return bibtexParse.toBibtex([{ ...pub, entryTags }], false).trimEnd()
 }
 
 function constructNames(authors, authorAnns) {
@@ -113,9 +141,11 @@ function constructNames(authors, authorAnns) {
           break
       }
 
-      authorInds.forEach((ind) => {
-        authorStrings[ind] += ann
-      })
+      if (ann) {
+        authorInds.forEach((ind) => {
+          authorStrings[ind] += ann
+        })
+      }
     }
   }
 
@@ -124,10 +154,10 @@ function constructNames(authors, authorAnns) {
   return (
     <>
       {authorElements.map((author, idx) => (
-        <>
+        <React.Fragment key={idx}>
           {author}
           {idx !== authorElements.length - 1 ? ", " : ""}
-        </>
+        </React.Fragment>
       ))}
       .
     </>
@@ -135,18 +165,16 @@ function constructNames(authors, authorAnns) {
 }
 
 function constructVenueYear(pub) {
-  let venue
-  switch (pub.entryType.toLowerCase()) {
-    case "inproceedings":
-      venue = pub.entryTags.booktitle
-      break
+  const tags = Object.fromEntries(
+    Object.entries(pub.entryTags).map(([key, value]) => [key.toLowerCase(), value])
+  )
 
-    case "misc":
-      venue = pub.entryTags.archiveprefix ?? pub.entryTags.note
-      break
-  }
+  const archive = tags.archiveprefix === "arXiv" && tags.eprint
+    ? `arXiv:${tags.eprint}`
+    : tags.archiveprefix
+  const venue = tags.venueabbr || tags.userb || tags.shortjournal || tags.journal || tags.booktitle || archive || tags.note
 
-  return `${venue}. ${pub.entryTags.year}.`
+  return [venue, tags.year].filter(Boolean).map((part) => `${part}.`).join(" ")
 }
 
 /**
@@ -195,11 +223,11 @@ function Publication({ pub }) {
 
   const duration = 2000
 
-  const handleCopyBibtex = () => {
-    navigator.clipboard.writeText(constructBibtex(pub));
-    setShowCopyMessage(true);
-  setTimeout(() => setShowCopyMessage(false), duration);
-  };
+  const handleCopyBibtex = async () => {
+    await navigator.clipboard.writeText(constructBibtex(pub))
+    setShowCopyMessage(true)
+    setTimeout(() => setShowCopyMessage(false), duration)
+  }
 
   const [progress, setProgress] = React.useState(0);
 
@@ -245,8 +273,12 @@ function Publication({ pub }) {
           </div>
         </div>
       )}
-      <div className="col-span-4 md:col-span-1 max-w-[25%] md:max-w-full mx-auto">{pubTags?.teaser && prepareTeaser(pubTags.teaser)}</div>
-      <div className="col-span-4 md:col-span-3 my-auto">
+      {pubTags.teaser && (
+        <div className="col-span-4 md:col-span-1 w-full max-w-sm mx-auto my-auto">
+          {prepareTeaser(pubTags.teaser, pubTags.teaserfull)}
+        </div>
+      )}
+      <div className={pubTags.teaser ? "col-span-4 md:col-span-3 my-auto" : "col-span-4 my-auto"}>
         <h1 className="font-bold text-xl text-gray-700 dark:text-gray-200">
           {pubTags.title}
         </h1>
@@ -257,18 +289,22 @@ function Publication({ pub }) {
           {constructVenueYear(pub)}
         </p>
         <div>
-          <a href={pubTags.url} target="_blank" className="mr-2">
-            [Paper]
-          </a>
-          <button
-            onClick={() => {
-              setShowAbstract(!showAbstract)
-              if (!showAbstract) setShowBibtex(false)
-            }}
-            className="mr-2"
-          >
-            [Abstract]
-          </button>
+          {pubTags.url && (
+            <a href={pubTags.url} target="_blank" className="mr-2">
+              [Paper]
+            </a>
+          )}
+          {pubTags.abstract && (
+            <button
+              onClick={() => {
+                setShowAbstract(!showAbstract)
+                if (!showAbstract) setShowBibtex(false)
+              }}
+              className="mr-2"
+            >
+              [Abstract]
+            </button>
+          )}
           <button
             onClick={() => {
               setShowBibtex(!showBibtex)
@@ -301,6 +337,7 @@ function Publication({ pub }) {
               <div className="relative">
                 <button
                   onClick={handleCopyBibtex}
+                  aria-label="Copy BibTeX"
                   className="float-right text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 border border-gray-400 bg-gray-300 dark:border-gray-700 dark:bg-gray-800 p-2 rounded"
                 >
                   <svg
