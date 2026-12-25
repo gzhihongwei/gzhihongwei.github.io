@@ -216,8 +216,11 @@ export default function Publications({ title, pubs }) {
 function Publication({ pub }) {
   const pubTags = pub.entryTags
 
-  const [showBibtex, setShowBibtex] = React.useState(false);
-  const [showAbstract, setShowAbstract] = React.useState(false);
+  const [openPanel, setOpenPanel] = React.useState(null)
+  const panelId = React.useId()
+  const showAbstract = openPanel === "abstract"
+  const showBibtex = openPanel === "bibtex"
+  const togglePanel = (panel) => setOpenPanel((current) => current === panel ? null : panel)
 
   const [showCopyMessage, setShowCopyMessage] = React.useState(false);
 
@@ -251,7 +254,7 @@ function Publication({ pub }) {
   }, [showCopyMessage]);
 
   return (
-    <div className="grid grid-cols-4 gap-4 mb-[2em]">
+    <div className="grid grid-cols-4 gap-x-4 mb-[2em]">
       {showCopyMessage && (
         <div
           className="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-green-500 text-green-700 px-4 py-2 rounded z-50"
@@ -274,7 +277,7 @@ function Publication({ pub }) {
         </div>
       )}
       {pubTags.teaser && (
-        <div className="col-span-4 md:col-span-1 w-full max-w-sm mx-auto my-auto">
+        <div className="col-span-4 md:col-span-1 w-full max-w-sm mx-auto mb-4 md:my-auto">
           {prepareTeaser(pubTags.teaser, pubTags.teaserfull)}
         </div>
       )}
@@ -296,20 +299,18 @@ function Publication({ pub }) {
           )}
           {pubTags.abstract && (
             <button
-              onClick={() => {
-                setShowAbstract(!showAbstract)
-                if (!showAbstract) setShowBibtex(false)
-              }}
+              onClick={() => togglePanel("abstract")}
+              aria-expanded={showAbstract}
+              aria-controls={`${panelId}-abstract`}
               className="mr-2"
             >
               [Abstract]
             </button>
           )}
           <button
-            onClick={() => {
-              setShowBibtex(!showBibtex)
-              if (!showBibtex) setShowAbstract(false)
-            }}
+            onClick={() => togglePanel("bibtex")}
+            aria-expanded={showBibtex}
+            aria-controls={`${panelId}-bibtex`}
             className="mr-2"
           >
             [Bibtex]
@@ -324,38 +325,55 @@ function Publication({ pub }) {
               [GitHub]
             </a>
           )}
-          {showAbstract && (
-            <div
-              className="bg-[#F1F1F1] bg-opacity-75 dark:bg-gray-900 my-2 p-2 rounded border-2 border-gray-300 dark:border-gray-700"
-              dangerouslySetInnerHTML={{
-                __html: prepareAbstract(pubTags.abstract),
-              }}
-            ></div>
-          )}
-          {showBibtex && (
-            <div className="bg-[#F1F1F1] bg-opacity-75 dark:bg-gray-900 my-2 p-2 rounded border-2 border-gray-300 dark:border-gray-700">
-              <div className="relative">
-                <button
-                  onClick={handleCopyBibtex}
-                  aria-label="Copy BibTeX"
-                  className="float-right text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 border border-gray-400 bg-gray-300 dark:border-gray-700 dark:bg-gray-800 p-2 rounded"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-5 w-5"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
-                    <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
-                  </svg>
-                </button>
-              </div>
-              <pre className="break-all whitespace-pre-wrap">
-                {constructBibtex(pub)}
-              </pre>
-            </div>
-          )}
+        </div>
+      </div>
+
+      <div className={pubTags.teaser ? "col-span-4 md:col-span-3 md:col-start-2" : "col-span-4"}>
+        {pubTags.abstract && (
+          <PublicationPanel id={`${panelId}-abstract`} open={showAbstract}>
+            <div dangerouslySetInnerHTML={{ __html: prepareAbstract(pubTags.abstract) }} />
+          </PublicationPanel>
+        )}
+        <PublicationPanel id={`${panelId}-bibtex`} open={showBibtex}>
+        <div className="relative">
+          <button
+            onClick={handleCopyBibtex}
+            aria-label="Copy BibTeX"
+            tabIndex={showBibtex ? 0 : -1}
+            className="float-right text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 border border-gray-400 bg-gray-300 dark:border-gray-700 dark:bg-gray-800 p-2 rounded"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" />
+              <path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z" />
+            </svg>
+          </button>
+        </div>
+        <pre className="break-all whitespace-pre-wrap">
+          {constructBibtex(pub)}
+        </pre>
+        </PublicationPanel>
+      </div>
+    </div>
+  )
+}
+
+function PublicationPanel({ id, open, children }) {
+  return (
+    <div
+      id={id}
+      aria-hidden={!open}
+      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+      }`}
+    >
+      <div className="min-h-0 overflow-hidden">
+        <div className="mt-2 rounded border-2 border-gray-300 bg-[#F1F1F1] bg-opacity-75 p-2 dark:border-gray-700 dark:bg-gray-900">
+          {children}
         </div>
       </div>
     </div>
