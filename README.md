@@ -11,7 +11,7 @@ Below are features from the original repo:
 
 Below are the features that I added:
 - Publication support. 
-  - Daily publication updates from the Semantic Scholar Academic Graph API.
+  - Biweekly publication updates from the Semantic Scholar Academic Graph API.
   - Research tab for displaying publications with support for
     - Teaser
     - Abstract
@@ -44,7 +44,7 @@ npm run build
 
 ## Publication sync
 
-The [publication workflow](./.github/workflows/update-publications.yml) runs daily at 14:23 UTC and can also be run from GitHub Actions. It reads the author ID from the Semantic Scholar profile in `constants/data.json`. Set the optional `SEMANTIC_SCHOLAR_API_KEY` Actions secret if anonymous API requests are throttled. If GitHub disables the schedule after repository inactivity, enable the workflow again from its Actions page.
+The [publication workflow](./.github/workflows/update-publications.yml) runs every other Tuesday at 14:23 UTC and can also be run from GitHub Actions. It reads the author ID from the Semantic Scholar profile in `constants/data.json`. Set the optional `SEMANTIC_SCHOLAR_API_KEY` Actions secret if anonymous API requests are throttled. If GitHub disables the schedule after repository inactivity, enable the workflow again from its Actions page.
 
 To preview updates locally, run `node scripts/update_publications.mjs --dry-run`. Omit `--dry-run` to update the master bibliography. The sync uses available citation metadata and abstracts from Semantic Scholar, looks for explicit project links and GitHub repository URLs in abstracts, and uses a project's Open Graph image when it advertises a supported image. Add or correct `project`, `github`, and `teaser` directly for papers whose sources do not provide them. The site's Copy BibTeX button omits those display fields and the abstract.
 
