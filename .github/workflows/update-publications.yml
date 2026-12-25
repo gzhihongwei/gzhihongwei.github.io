@@ -67,7 +67,7 @@ jobs:
         id: overleaf
         env:
           OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
-          OVERLEAF_GIT_URL: ${{ vars.OVERLEAF_GIT_URL }}
+          OVERLEAF_GIT_URL: ${{ secrets.OVERLEAF_GIT_URL || vars.OVERLEAF_GIT_URL }}
         run: |
           if [[ -z "$OVERLEAF_GIT_TOKEN" && -z "$OVERLEAF_GIT_URL" ]]; then
             echo 'Overleaf sync is not configured. Continuing with the website bibliography.'
@@ -104,7 +104,7 @@ jobs:
         if: steps.overleaf.outputs.tree != ''
         env:
           OVERLEAF_GIT_TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
-          OVERLEAF_GIT_URL: ${{ vars.OVERLEAF_GIT_URL }}
+          OVERLEAF_GIT_URL: ${{ secrets.OVERLEAF_GIT_URL || vars.OVERLEAF_GIT_URL }}
         run: |
           cv_dir="$RUNNER_TEMP/overleaf-cv"
           if git -C "$cv_dir" diff --cached --quiet; then

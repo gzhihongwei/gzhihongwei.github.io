@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ ! ${OVERLEAF_GIT_URL:-} =~ ^https://git\.overleaf\.com/[a-f0-9]{24}/?$ ]]; then
+if [[ ! ${OVERLEAF_GIT_URL:-} =~ ^https://(git@)?git\.overleaf\.com/([a-f0-9]{24})/?$ ]]; then
   echo 'Set OVERLEAF_GIT_URL to the Overleaf project Git URL without credentials.' >&2
   exit 1
 fi
+remote="https://git.overleaf.com/${BASH_REMATCH[2]}"
 : "${OVERLEAF_GIT_TOKEN:?Set the OVERLEAF_GIT_TOKEN Actions secret}"
 
 askpass=$(mktemp)
@@ -18,10 +19,10 @@ export GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0
 
 case "$1" in
   clone)
-    git -c credential.helper= -c credential.username=git clone "$OVERLEAF_GIT_URL" "$2"
+    git -c credential.helper= -c credential.username=git clone "$remote" "$2"
     ;;
   push)
-    git -C "$2" -c credential.helper= -c credential.username=git push "$OVERLEAF_GIT_URL" HEAD
+    git -C "$2" -c credential.helper= -c credential.username=git push "$remote" HEAD
     ;;
   *)
     echo 'Expected clone or push and the path to the CV checkout.' >&2

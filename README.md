@@ -63,7 +63,7 @@ The export includes published papers and preprints, preserves title URLs, and ca
 In the website repository's **Settings → Secrets and variables → Actions**, add:
 
 - Repository secret `OVERLEAF_GIT_TOKEN` containing the Git integration token.
-- Repository variable `OVERLEAF_GIT_URL` containing the URL from Overleaf's Git integration panel, in the form `https://git.overleaf.com/<project-id>`.
+- Repository secret or variable `OVERLEAF_GIT_URL` containing the URL from Overleaf's Git integration panel, in the form `https://git.overleaf.com/<project-id>`.
 
 Once the Biber-based CV template is on Overleaf, the workflow pulls the latest CV source, generates `cv/publications.bib` from the website master, and compiles `main.tex` with XeLaTeX and Biber. It pushes the generated bibliography to Overleaf, commits the same run's PDF to the website, and dispatches the Pages deployment. Edit publication data in the website bibliography and edit the rest of the CV in Overleaf. GitHub records the last built CV source tree so runs with identical source skip the PDF rebuild. For a CV-only refresh, run the workflow manually with **Sync the CV using the current bibliography without querying Semantic Scholar** selected.
 
