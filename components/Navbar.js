@@ -54,8 +54,8 @@ export default function Navbar() {
               </svg>
             )}
           </Link> */}
-          <Link
-            href="/research"
+          <a
+            href="/research/"
             className={`text-base  ${
               router.pathname === "/research"
                 ? "text-gray-800 font-bold dark:text-gray-400"
@@ -78,7 +78,7 @@ export default function Navbar() {
                 />
               </svg>
             )}
-          </Link>
+          </a>
           <Link
             href={userData.cv}
             className={`text-base  ${
@@ -206,12 +206,12 @@ export default function Navbar() {
         </div>
       </div>
       <div className="space-x-8 text-center block md:hidden mt-4">
-        <Link
-          href="/research"
+        <a
+          href="/research/"
           className="text-base font-normal text-gray-600 dark:text-gray-300"
         >
           Research
-        </Link>
+        </a>
         {/* <Link
           href="/teaching"
           className="text-base font-normal text-gray-600 dark:text-gray-300"

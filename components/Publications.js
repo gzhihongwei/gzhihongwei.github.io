@@ -188,7 +188,7 @@ function highlightName(authorString) {
   return <>{authorString}</>
 }
 
-export default function Publications({ title, pubs }) {
+export default function Publications({ title, pubs, wideMobileTeasers = false }) {
   pubs = sortPublications(pubs)
 
   return (
@@ -200,7 +200,7 @@ export default function Publications({ title, pubs }) {
 
         <div className="max-w-6xl mx-auto">
           {pubs.map((pub) => (
-            <Publication key={pub.citationKey} pub={pub} />
+            <Publication key={pub.citationKey} pub={pub} wideMobileTeasers={wideMobileTeasers} />
           ))}
         </div>
       </div>
@@ -213,7 +213,7 @@ export default function Publications({ title, pubs }) {
  * @param {Object<string, string | Object<string, string>>} pub A publication object to be rendered.
  *
  */
-function Publication({ pub }) {
+function Publication({ pub, wideMobileTeasers }) {
   const pubTags = pub.entryTags
 
   const [openPanel, setOpenPanel] = React.useState(null)
@@ -277,7 +277,11 @@ function Publication({ pub }) {
         </div>
       )}
       {pubTags.teaser && (
-        <div className="col-span-4 md:col-span-1 w-full max-w-sm mx-auto mb-4 md:my-auto">
+        <div
+          className={`col-span-4 md:col-span-1 w-full mx-auto mb-4 md:my-auto ${
+            wideMobileTeasers ? "max-w-xl md:max-w-sm max-md:[&_img]:w-full max-md:[&_video]:w-full" : "max-w-sm"
+          }`}
+        >
           {prepareTeaser(pubTags.teaser, pubTags.teaserfull)}
         </div>
       )}

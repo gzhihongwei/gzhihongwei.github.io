@@ -2,11 +2,11 @@ import React from "react"
 
 export default function Education({ edu }) {
     return (
-      <div className="grid grid-cols-5 gap-10 [&:not(:last-child)]:mb-[2em]">
-        <div className="col-span-5 md:col-span-1 max-w-[25%] md:max-w-full mx-auto">
-          <img src={edu.image} />
+      <div className="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-2 gap-y-1 md:grid-cols-[4rem_minmax(0,1fr)_10rem] md:gap-x-3 [&:not(:last-child)]:mb-[2em]">
+        <div className="w-full max-w-16 self-start md:mx-auto">
+          <img src={edu.image} alt="" className="max-h-16 w-full object-contain" />
         </div>
-        <div className="col-span-5 md:col-span-3 my-auto">
+        <div className="min-w-0 md:my-auto">
           <h1 className="font-bold text-xl text-gray-700 dark:text-gray-200">
             {edu.institution}
           </h1>
@@ -17,7 +17,7 @@ export default function Education({ edu }) {
             {edu.degree}
           </p>
         </div>
-        <div className="col-span-5 md:col-span-1 m-auto">
+        <div className="col-start-2 md:col-start-3 md:my-auto md:pl-3">
           <p className="text-gray-500 dark:text-gray-300">{edu.date}</p>
         </div>
       </div>
